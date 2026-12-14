@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f9ff;color:#172e54;font:650 16px 'Nunito Variable',sans-serif}
+main{max-width:580px;padding:18px;margin:auto}
+header,footer,.row,form,button,span{display:flex;align-items:center;gap:10px}
+header{margin:6px 0 24px}
+strong{font-size:26px;font-weight:900;letter-spacing:-1px}
+header strong,.row div{margin-right:auto}
+button,select,input{color:inherit;background:white;border:0;border-radius:16px;font:800 16px inherit;font-family:inherit;font-weight:800;font-size:16px;min-height:46px;min-width:46px;justify-content:center;cursor:pointer;padding:8px}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.45}
+section,header button,dialog{background:white;box-shadow:0 4px 16px #23396408,0 1px 2px #23396410;border-radius:24px}
+.hero{background:#d8ebff;position:relative;padding:24px;overflow:hidden}
+.hero img{position:absolute;right:2%;width:44%;height:96%;top:2%}
+.hero div{font-size:19px;color:#465f81}
+.hero strong{color:#152e58;font-size:54px}
+progress{display:block;width:53%;height:12px;margin:5px 0 12px;border:none;border-radius:20px;overflow:hidden;background:white;appearance:none}
+progress::-webkit-progress-bar{background:white}
+progress::-webkit-progress-value{background:#255ae6;border-radius:20px}
+.hero b:last-of-type{font-size:14px}
+b{font-weight:850}
+h2{font-size:20px;margin:24px 2px 12px;letter-spacing:-.5px}
+.row{padding:18px;margin-bottom:12px;flex-wrap:wrap}
+.row b{font-size:18px}
+small{display:block;color:#5d6e89;font-size:14px}
+span{justify-content:center;background:#ddeaff;color:#235ee3;height:50px;width:50px;border-radius:17px}
+.f3 span{color:#91451f;background:#ffe4ce}
+.f2 span{color:#187762;background:#cff4e8}
+.row button,.bulk,form button{background:#eaf1ff;color:#174eca}
+button.primary{background:#255ae6;color:white}
+.bulk{flex:1 0 50%}
+.round button.primary,dialog .primary{width:100%}
+.row strong{min-width:32px;text-align:center}
+footer{justify-content:space-between}
+footer button,dialog>button{background:transparent;color:#586988;font-size:14px}
+dialog{border:0;color:inherit;width:min(420px,94%);padding:22px}
+dialog::backdrop{background:#10244666}
+.round{padding:16px;margin-top:16px}
+input,select{border:1px solid #bfd0ec;max-width:100%}
+input[type=number]{width:80px}
+form{flex-wrap:wrap;margin:12px 0;justify-content:space-between}
+@media(max-width:410px){main{padding:13px}.row{padding:13px;gap:6px}.hero{padding:17px}.hero img{width:40%;right:1%}span{width:40px;height:44px}.row div{max-width:98px}.hero b:last-of-type{font-size:13px}}
+@media(max-width:355px){.row span{display:none}.hero img{width:34%}}
