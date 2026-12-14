@@ -13,7 +13,7 @@ const read=():State=>JSON.parse(localStorage.basket||'null')||initial(true)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error)
 function App(){
  const [s,set]=useState<State>(demo?read():initial()),[me,person]=useState(demo?Number(localStorage.person??3):-1)
- const [vi,lang]=useState(localStorage.lang==='vi'),[panel,open]=useState(''),[msg,say]=useState(''),[busy,lock]=useState(false),[online,status]=useState(navigator.onLine)
+ const [vi,lang]=useState(localStorage.preferredLanguage!=='en'),[panel,open]=useState(''),[msg,say]=useState(''),[busy,lock]=useState(false),[online,status]=useState(navigator.onLine)
  const [checking,check]=useState(!!db)
  useEffect(()=>{
  if(!db)return
@@ -27,11 +27,11 @@ function App(){
  }).finally(()=>check(false))
  },[])
  const t=(en:string,vn:string)=>vi?vn:en
- const names=vi?['Bà','Mẹ','Bố','Con']:['Grandma','Mom','Dad','Floor 4']
+ const names=vi?['Bà','Mẹ','Bố','Ân']:['Grandma','Mom','Dad','Ân']
  const labels=[names[0],names[1]+' & '+names[2],names[3]]
  const floor=t('Floor','Tầng'),item=t('items','món'),home=floors[me],left=s.limit-total(s)
  useEffect(()=>{
- document.documentElement.lang=vi?'vi':'en';localStorage.lang=vi?'vi':'en'
+ document.documentElement.lang=vi?'vi':'en';localStorage.preferredLanguage=vi?'vi':'en'
  },[vi])
  useEffect(()=>{
  const refresh=async()=>{
@@ -56,7 +56,13 @@ function App(){
  }
  async function invoke(body:unknown){
  const {data,error}=await db!.functions.invoke('laundry',{body:body as object})
- if(error||data.error)throw Error(data?.error||t('Could not confirm. Refresh before retrying.','Vui lòng tải lại trước khi thử lại.'))
+ if(error||data?.error||!data){
+ const reason=String(data?.error||'')
+ if(/Pair|access|Sign in/.test(reason))throw Error(t('Check your phone pairing.','Vui lòng kiểm tra kết nối điện thoại với gia đình.'))
+ if(/Safari/.test(reason))throw Error(t(reason,'Dùng Safari trên iPhone hoặc Chrome trên Android.'))
+ if((body as {kind:string}).kind==='subscribe')throw Error(t('Could not enable alerts. Try again.','Không thể bật thông báo. Vui lòng thử lại.'))
+ throw Error(t('Could not confirm the update. Refresh and check the count before retrying.','Chưa thể xác nhận thay đổi. Hãy tải lại và kiểm tra số món trước khi thử lại.'))
+ }
  return data
  }
  function act(kind:string,f=home,n=0){
@@ -119,13 +125,14 @@ function App(){
  {[home,...[4,3,2].filter(f=>f!==home)].map((f,index)=>{
  const count=s.counts[f-2],Icon=[Footprints,Layers,Shirt][f-2]
  return <div key={f}>{index===1&&<h2>{t('Other floors','Các tầng khác')}</h2>}
- <section className={'row f'+f}><span><Icon size={28}/></span><div><b>{floor} {f}</b><small>{(f===4?t('My room','Phòng riêng'):labels[f-2])}{f===home?' · '+t('You','Bạn'):''}</small></div>
+ <section className={'row f'+f}><span><Icon size={28}/></span><div><b>{floor} {f}</b><small>{labels[f-2]}{f===home?' · '+t('You','Bạn'):''}</small></div>
  {index===0?<><button aria-label="-1" disabled={disabled||!count} onClick={()=>act('add',f,-1)}><Minus/></button><strong>{count}</strong><button aria-label="+1" className="primary" disabled={disabled} onClick={()=>act('add',f,1)}><Plus/></button>
  <button className="bulk" disabled={disabled} onClick={()=>act('add',f,5)}>+5 {item}</button>
  {last?.who===me&&last.kind==='add'&&<button disabled={disabled} onClick={()=>act('undo',home,-last.n)}>{t('Undo','Hoàn tác')} {last.n>0?'+':''}{last.n}</button>}</>:<b>{count} {item}</b>}</section></div>
  })}
  <footer><button onClick={()=>open('history')}><History size={18}/>{titles.history}</button>{demo&&<button onClick={()=>open('settings')}>{t('Local demo','Bản thử')}</button>}</footer>
- {!panel&&msg&&notice}
+ {!panel&&busy&&<div className="feedback" role="status">{t('Saving…','Đang lưu…')}</div>}
+ {!panel&&msg&&<div className="feedback" role="alert">{msg}<button onClick={()=>location.reload()}>{t('Refresh','Tải lại')}</button><button aria-label={t('Dismiss','Đóng')} onClick={()=>say('')}><X/></button></div>}
  {panel&&<dialog ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={()=>open('')}>
  <header><strong>{titles[panel]}</strong><button aria-label="Close" onClick={()=>open('')}><X/></button></header>
  {panel==='settings'&&<>{toggle}

@@ -9,6 +9,7 @@ test('migration and delivery queue',async()=>{
 
  await db.exec("create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$; grant usage on schema auth to authenticated;")
  await db.exec(readFileSync('supabase/migrations/20261214000200_pair.sql','utf8'))
+ await db.exec(readFileSync('supabase/migrations/20261215000100_round_queue.sql','utf8'))
  let previous=''
  for(let i=0;i<4;i++){
  const uid=crypto.randomUUID()
@@ -31,6 +32,8 @@ test('migration and delivery queue',async()=>{
  assert.equal((await save(crypto.randomUUID())).rows[0].result,null)
  assert.equal((await db.query('select * from lease_alerts()')).rows.length,4)
  assert.equal((await db.query('select * from lease_alerts()')).rows.length,0)
+ await db.query("select commit_action($1,$2)",[crypto.randomUUID(),JSON.stringify({version:2,round:''})])
+ assert.equal((await db.query('select * from deliveries')).rows.length,0)
  await db.exec('select issue_phone(0)')
  assert.equal((await db.query('select * from devices')).rows.length,3)
  await db.close()

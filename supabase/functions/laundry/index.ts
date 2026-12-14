@@ -12,10 +12,12 @@ async function notify(sub:any,body:string,tag:string){
 }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{headers})
+ let stage='authorize'
  try{
  const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')
  if(!token)return reply({error:'Sign in'})
  if(token===env('CRON_SECRET')){
+ stage='lease_alerts'
  const {data}=await db.rpc('lease_alerts').throwOnError()
  const state=await current()
  await Promise.all(data.map(async({tag,sub,vi}:any)=>{
@@ -37,6 +39,7 @@ Deno.serve(async req=>{
  if(![0,1,2,3].includes(who))return reply({error:'Family access required'})
  const a=await req.json()
  if(a.kind==='subscribe'){
+ stage='subscribe'
  const {sub,vi}=a
  const u=new URL(sub.endpoint)
  if(u.protocol!=='https:'||u.port||u.username||u.password||!['web.push.apple.com','fcm.googleapis.com'].includes(u.hostname))return reply({error:'Use Safari on iPhone or Chrome on Android'})
@@ -49,9 +52,14 @@ Deno.serve(async req=>{
  if(state.history.some((h:any)=>h.id===a.id))return reply(state)
  let next
  try{next=change(state,a,who)}catch{return reply({error:'Review the latest counts and retry.'})}
+ stage='commit_action'
  const {data}=await db.rpc('commit_action',{req:a.id,next_state:next}).throwOnError()
  if(data)return reply(data)
  }
  return reply({error:'Busy, try again'})
- }catch{return reply({error:'Could not confirm. Refresh and check the latest counts.'})}
+ }catch(e){
+ const err=e as {code?:string,statusCode?:number}
+ console.error('Washday request failed',{stage,code:err.code,status:err.statusCode})
+ return reply({error:'Chưa thể xác nhận thay đổi. Hãy tải lại và kiểm tra số món.'})
+ }
 })

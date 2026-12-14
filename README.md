@@ -13,15 +13,22 @@ select member, issue_phone(slot) as code from
 ~~~
 
 3. Generate keys with npx web-push generate-vapid-keys and a separate random 32-byte hex secret for the scheduled job. Save VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto followed by a colon and your email) and CRON_SECRET in Supabase Edge Function secrets. Keep the keys stable. From this folder run npx supabase login and npx supabase functions deploy laundry --project-ref YOUR_REF --no-verify-jwt. The handler verifies the user through Auth or matches the scheduler secret itself.
-4. Enable Cron and pg_net in Supabase. Store the cron secret in Vault as laundry_cron. Schedule this SQL after replacing YOUR_REF.
+4. The laundryapp project already has the washday job. For a fresh project enable pg_cron and the http extension in the extensions schema. Save the same CRON_SECRET in Supabase Vault under laundry_cron. Replace YOUR_REF below and run once as postgres. This direct call avoids storing bearer headers in the pg_net queue. A successful run means the worker acknowledged the request, even when no alerts were pending.
 
 ~~~sql
 select cron.schedule('washday','* * * * *',$job$
-select net.http_post(
- url:='https://YOUR_REF.supabase.co/functions/v1/laundry',
- headers:=jsonb_build_object('Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='laundry_cron')),
- body:='{}'::jsonb
-);
+do $run$
+declare result extensions.http_response;
+begin
+ perform set_config('http.curlopt_timeout_ms','30000',true);
+ select * into result from extensions.http((
+ 'POST','https://YOUR_REF.supabase.co/functions/v1/laundry',
+ array[extensions.http_header('Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='laundry_cron'))],
+ 'application/json','{}')::extensions.http_request);
+ if result.status is distinct from 200 or (result.content::jsonb->>'ok') is distinct from 'true' then
+ raise exception 'Washday failed HTTP %', result.status;
+ end if;
+end $run$;
 $job$);
 ~~~
 
