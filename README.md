@@ -1,5 +1,11 @@
 # Washday
 
+## Production deployments
+
+Push to main to run [Deploy Washday](https://github.com/happyhusky3303/laundryapp/actions/workflows/deploy.yml). Tests and the production build run before any deployment. Next the workflow applies pending SQL migrations, publishes the laundry function, then uploads dist to [Washday](https://washday-family.pages.dev). A failed step stops later steps. Earlier changes remain live, so keep migrations compatible with the previous release. Use Run workflow on main to retry after fixing credentials.
+
+In repository Settings → Secrets and variables → Actions, maintain SUPABASE_ACCESS_TOKEN and CLOUDFLARE_API_TOKEN as secrets and VITE_SUPABASE_KEY and VITE_VAPID_PUBLIC_KEY as public variables. Rotate tokens before expiry. Keep the service role key, private VAPID key and scheduler secret out of GitHub. Add future schema changes as new timestamped files under supabase/migrations. Avoid editing migrations already deployed.
+
 Use Node 24 and npm ci. Run npm run dev for a local demo, npm test for the model, embedded PostgreSQL and headless Edge checks. Tests assume Edge is installed and no VITE_SUPABASE_URL in the development environment. Use Settings to change member, language or threshold. Demo data stays in browser storage. Clear the site's storage to reset it.
 
 ## Private deployment

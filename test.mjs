@@ -16,7 +16,7 @@ test('shared round',()=>{
  assert.throws(()=>act('add',2,-1));assert.throws(()=>act('limit',2,1,0))
 })
 test('phone demo',async()=>{
- const browser=await chromium.launch({channel:'msedge'})
+ const browser=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{})
  try{
  const p=await browser.newPage({viewport:{width:375,height:812}})
  p.setDefaultTimeout(30000)
