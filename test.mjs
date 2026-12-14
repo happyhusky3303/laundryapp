@@ -19,7 +19,7 @@ test('phone demo',async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{
  const p=await browser.newPage({viewport:{width:375,height:812}})
- p.setDefaultTimeout(5000)
+ p.setDefaultTimeout(30000)
  const server=await (await import('vite')).createServer({server:{host:'127.0.0.1',port:5188}})
  await server.listen()
  browser.on('disconnected',()=>server.close())

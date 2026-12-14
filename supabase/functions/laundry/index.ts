@@ -31,7 +31,9 @@ Deno.serve(async req=>{
  return reply({ok:true})
  }
  const {data:{user}}=await db.auth.getUser(token)
- const who=user?.app_metadata.member
+ if(!user)return reply({error:'Pair this phone first'})
+ const {data:phone}=await db.from('family_phones').select('member').eq('uid',user.id).maybeSingle().throwOnError()
+ const who=phone?.member
  if(![0,1,2,3].includes(who))return reply({error:'Family access required'})
  const a=await req.json()
  if(a.kind==='subscribe'){
@@ -39,7 +41,7 @@ Deno.serve(async req=>{
  const u=new URL(sub.endpoint)
  if(u.protocol!=='https:'||u.port||u.username||u.password||!['web.push.apple.com','fcm.googleapis.com'].includes(u.hostname))return reply({error:'Use Safari on iPhone or Chrome on Android'})
  await notify(sub,vi?'Thông báo đã bật':'Alerts enabled','test')
- await db.from('devices').upsert({endpoint:sub.endpoint,sub,vi}).throwOnError()
+ await db.from('devices').upsert({endpoint:sub.endpoint,sub,vi,uid:user.id}).throwOnError()
  return reply({ok:true})
  }
  for(let attempt=0;attempt<5;attempt++){

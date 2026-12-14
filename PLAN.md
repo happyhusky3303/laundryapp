@@ -11,14 +11,14 @@ Build an installable web app (PWA) for one private household. Check both iPhones
 | Dad | Android | Floor 3 |
 | Me | iPhone | Floor 4 |
 
-Each person has a separate login and notification subscription. Both parents update the same basket. Count each garment once, when placing it in the physical basket.
+Each person has a separate phone pairing and notification subscription. Both parents update the same basket. Count each garment once, when placing it in the physical basket.
 
 ## 1. Prove alerts on the actual phones
 
 - Set up a React, TypeScript and Vite app with a standalone web manifest, icons and service worker. Connect a private Git repository to Cloudflare Pages and deploy over HTTPS. Keep the production address stable because notification permissions belong to the site.
-- Create a Supabase project. Disable public registration, invite the four members by email, and allow login via email code. Keep sessions signed in on personal phones. Enable row-level security. Restrict basket access to members and each subscription to its owner. Keep privileged keys and the VAPID private signing key in server secrets.
+- Create a Supabase project. Enable anonymous sessions and restrict household access to four paired phones using single-use codes. Enable row-level security. Restrict basket access to members and each subscription to its owner. Keep privileged keys and the VAPID private signing key in server secrets.
 - Add an Enable alerts button that requests permission on tap, then stores a Web Push subscription for that device. Provide Send me a test and show permission status and recovery instructions.
-- On each iPhone open the link in Safari, use Share > Add to Home Screen, then launch from the icon. On Android use Chrome > menu > Add to Home screen > Install. Sign in and enable alerts from the installed app.
+- On each iPhone open the link in Safari, use Share > Add to Home Screen, then launch from the icon. On Android use Chrome > menu > Add to Home screen > Install. Pair and enable alerts from the installed app.
 - Verify a test message appears on each locked phone with the app closed and opens the correct household when tapped. Resolve issues before building the rest.
 
 ## 2. Build the shared basket screen
